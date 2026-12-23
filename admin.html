@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATTOB এডমিন প্যানেল</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --maroon: #800000;
+      --maroon-dark: #5c0000;
+      --navy: #001f3f;
+      --navy-light: #0a315c;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --success: #15803d;
+      --warning: #b45309;
+      --danger: #b91c1c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--maroon) 100%);
+      color: #fff;
+      padding: 24px 16px 18px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    header h1 { font-size: 1.65rem; font-weight: 700; margin-bottom: 6px; }
+    header p { max-width: 780px; margin: 0 auto; font-size: 0.98rem; opacity: 0.92; }
+
+    .nav-tabs { display: flex; justify-content: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .nav-btn {
+      background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35);
+      padding: 8px 20px; border-radius: 30px; font-family: inherit; font-size: 0.95rem;
+      font-weight: 600; cursor: pointer; transition: all 0.2s; text-decoration: none;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.28); }
+
+    .container { max-width: 1180px; margin: 24px auto; padding: 0 16px; }
+
+    .card {
+      background: var(--card); border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      padding: 24px; margin-bottom: 20px; border-top: 4px solid var(--maroon);
+    }
+    .card.navy-border { border-top-color: var(--navy); }
+
+    h2.section-title {
+      color: var(--navy); font-size: 1.25rem; margin-bottom: 14px; padding-bottom: 8px;
+      border-bottom: 2px solid #e5e7eb; display: flex; align-items: center; gap: 8px;
+    }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; color: #374151; font-size: 0.95rem; }
+    label .req { color: var(--maroon); }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-family: inherit; font-size: 0.96rem; background: #fff;
+    }
+
+    .leader-card { background: #f9fafb; border: 1px dashed var(--navy); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+    .leader-card h4 { color: var(--maroon); margin-bottom: 10px; font-size: 1rem; }
+
+    .btn-primary {
+      background: var(--maroon); color: #fff; border: none; padding: 12px 26px; border-radius: 8px;
+      font-family: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer; width: 100%;
+    }
+    .btn-navy {
+      background: var(--navy); color: #fff; border: none; padding: 10px 20px; border-radius: 8px;
+      font-family: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-sm { padding: 6px 12px; border: none; border-radius: 6px; font-family: inherit; font-size: 0.84rem; font-weight: 600; cursor: pointer; color: #fff; }
+    .btn-confirm { background: var(--success); }
+    .btn-reject { background: var(--warning); }
+    .btn-delete { background: var(--danger); }
+    .btn-view { background: var(--navy); }
+    .btn-leader { background: #0f766e; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-card { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 5px solid var(--navy); }
+    .stat-card.maroon { border-left-color: var(--maroon); }
+    .stat-card.green { border-left-color: var(--success); }
+    .stat-card.amber { border-left-color: var(--warning); }
+    .stat-card .stat-num { font-size: 1.65rem; font-weight: 700; color: var(--text); }
+    .stat-card .stat-label { font-size: 0.9rem; color: var(--muted); }
+
+    .toolbar { display: flex; gap: 12px; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .toolbar-left { display: flex; gap: 10px; flex-wrap: wrap; flex: 1; }
+    .toolbar input, .toolbar select { max-width: 240px; }
+
+    .group-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .group-tag {
+      background: #e0f2fe; color: var(--navy); padding: 4px 10px; border-radius: 20px;
+      font-size: 0.88rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .group-tag button { background: none; border: none; color: var(--danger); font-weight: 700; cursor: pointer; font-size: 1rem; line-height: 1; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 840px; font-size: 0.92rem; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+    th { background: var(--navy); color: #fff; font-weight: 600; }
+    tr:hover td { background: #f9fafb; }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+    .badge-confirmed { background: #dcfce7; color: #166534; }
+    .badge-rejected { background: #fee2e2; color: #991b1b; }
+
+    .admin-pill { display: inline-block; background: #e0f2fe; color: var(--navy); padding: 3px 10px; border-radius: 16px; font-size: 0.85rem; font-weight: 600; }
+    .admin-pill.super { background: #fdf2f2; color: var(--maroon); border: 1px solid #f5c2c7; }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      z-index: 1000; justify-content: center; align-items: center; padding: 16px;
+    }
+    .modal {
+      background: #fff; max-width: 600px; width: 100%; max-height: 92vh;
+      overflow-y: auto; border-radius: 12px; padding: 24px; position: relative;
+    }
+    .modal-close { position: absolute; top: 14px; right: 16px; background: none; border: none; font-size: 1.6rem; cursor: pointer; color: var(--muted); }
+
+    .hidden { display: none !important; }
+    .text-muted { color: var(--muted); font-size: 0.88rem; }
+    .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: #fff;
+      padding: 10px 18px; border-radius: 8px; font-weight: 600; box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+      z-index: 2000; opacity: 0; transform: translateY(10px); transition: all 0.25s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .print-only-sheet { display: none; }
+    .print-sheet-header {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+      border-bottom: 2px solid var(--maroon); padding-bottom: 12px; margin-bottom: 14px;
+    }
+    .print-sheet-header h2 { color: var(--navy); font-size: 1.4rem; }
+    .print-sheet-header p { color: var(--muted); font-size: 0.9rem; }
+    .print-sheet-meta { text-align: right; font-size: 0.88rem; color: var(--text); }
+    .print-sheet-summary {
+      display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px;
+      font-size: 0.92rem; font-weight: 600; color: var(--navy);
+    }
+    .print-sheet-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: auto; }
+    .print-sheet-table th, .print-sheet-table td { border: 1px solid #9ca3af; padding: 6px 8px; color: #111827; }
+    .print-sheet-table th { background: #eef2f7; color: var(--navy); }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      header, .no-print, #toast, .modal-backdrop { display: none !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      body.printing-admin-list #admin-login-box,
+      body.printing-admin-list #admin-dashboard > :not(#print-sheet) {
+        display: none !important;
+      }
+      body.printing-admin-list #admin-dashboard { display: block !important; }
+      body.printing-admin-list #print-sheet { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ATTOB এডমিন প্যানেল</h1>
+    <p>অ্যাসোসিয়েশন অব ট্রেকিং ট্যুর অপারেটরস বাংলাদেশ (ATTOB) — লাইভ ডাটাবেইজ ড্যাশবোর্ড</p>
+    <div class="nav-tabs">
+      <a class="nav-btn" href="index.html">পাবলিক রেজিস্ট্রেশন পেজ</a>
+    </div>
+  </header>
+
+  <div id="view-admin" class="container">
+    <div class="card navy-border" id="admin-login-box" style="max-width:460px; margin:40px auto;">
+      <h2 class="section-title">এডমিন লগইন (Supabase Auth)</h2>
+      <form onsubmit="handleAdminLogin(event)">
+        <div class="form-group">
+          <label>এডমিন ইমেইল</label>
+          <input type="text" id="adminEmailInput" required placeholder="admin@attob.org">
+        </div>
+        <div class="form-group">
+          <label>পাসওয়ার্ড</label>
+          <input type="password" id="adminPasswordInput" required placeholder="পাসওয়ার্ড দিন">
+        </div>
+        <button type="submit" class="btn-primary">লগইন করুন</button>
+        <p id="adminModeHint" class="text-muted" style="margin-top:10px; text-align:center;"></p>
+      </form>
+    </div>
+
+    <div id="admin-dashboard" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+        <div>
+          <h2 style="color:var(--navy);">ATTOB এডমিন ড্যাশবোর্ড</h2>
+          <span class="admin-pill" id="logged-admin-badge">লগইনকৃত এডমিন: -</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-navy" onclick="loadDashboardData()">রিফ্রেশ</button>
+          <button type="button" class="btn-sm btn-delete" onclick="adminLogout()">লগআউট</button>
+        </div>
+      </div>
+
+      <div class="card hidden" id="payment-manager-card">
+        <h2 class="section-title">পেমেন্ট অ্যাকাউন্ট সেটিংস (শুধু সুপার এডমিন)</h2>
+        <form onsubmit="savePaymentSettings(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>বিকাশ (পারসোনাল)</label>
+              <input type="text" id="payBkashInput" placeholder="01XXXXXXXXX">
+            </div>
+            <div class="form-group">
+              <label>নগদ (পারসোনাল)</label>
+              <input type="text" id="payNagadInput" placeholder="01XXXXXXXXX">
+            </div>
+            <div class="form-group">
+              <label>রকেট (পারসোনাল)</label>
+              <input type="text" id="payRocketInput" placeholder="01XXXXXXXXX">
+            </div>
+            <div class="form-group">
+              <label>ডাচ বাংলা ব্যাংক (DBBL)</label>
+              <input type="text" id="payDbblInput" placeholder="অ্যাকাউন্ট নম্বর, নাম ও শাখা">
+            </div>
+            <div class="form-group">
+              <label>City Bank PLC</label>
+              <input type="text" id="payCityInput" placeholder="অ্যাকাউন্ট নম্বর, নাম ও শাখা">
+            </div>
+          </div>
+          <button type="submit" class="btn-navy">পেমেন্ট তথ্য সংরক্ষণ করুন</button>
+        </form>
+      </div>
+
+      <div class="card hidden" id="group-manager-card">
+        <h2 class="section-title">গ্রুপের তালিকা ম্যানেজমেন্ট (শুধু সুপার এডমিন)</h2>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="newGroupName" placeholder="নতুন গ্রুপের নাম লিখুন..." style="max-width:340px;">
+          <button type="button" class="btn-navy" onclick="addGroup()">+ তালিকা যুক্ত করুন</button>
+        </div>
+        <div class="group-tags" id="group-tags-container"></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num" id="stat-groups">0</div><div class="stat-label">মোট গ্রুপ রেজিস্ট্রেশন</div></div>
+        <div class="stat-card maroon"><div class="stat-num" id="stat-people">0</div><div class="stat-label">মোট অংশগ্রহণকারী (অ্যাডমিন+লিডার)</div></div>
+        <div class="stat-card green"><div class="stat-num" id="stat-amount">0 ৳</div><div class="stat-label">কনফার্মড টাকা</div></div>
+        <div class="stat-card amber"><div class="stat-num" id="stat-pending">0</div><div class="stat-label">অপেক্ষমাণ (Pending)</div></div>
+      </div>
+
+      <div class="card navy-border">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input type="text" id="searchInput" placeholder="গ্রুপ, নাম বা ফোন দিয়ে খুঁজুন..." oninput="renderAdminTable()">
+            <select id="statusFilter" onchange="renderAdminTable()">
+              <option value="ALL">সকল স্ট্যাটাস</option>
+              <option value="Pending">অপেক্ষমাণ (Pending)</option>
+              <option value="Confirmed">কনফার্মড (Confirmed)</option>
+              <option value="Rejected">বাতিল (Rejected)</option>
+            </select>
+          </div>
+          <button type="button" class="btn-navy" id="btn-print-list" onclick="printRegistrationList()">রেজিস্ট্রেশন তালিকা প্রিন্ট</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>রেজিস্ট্রেশন নম্বর ও সময়</th>
+                <th>গ্রুপ ও মূল অ্যাডমিন</th>
+                <th>লিডার ও মোট ফি</th>
+                <th>পেমেন্ট তথ্য</th>
+                <th>স্ট্যাটাস ও যাচাইকারী এডমিন</th>
+                <th>অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="admin-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="print-sheet" class="print-only-sheet" style="display:none;">
+        <div class="print-sheet-header">
+          <div>
+            <h2>ATTOB — রেজিস্ট্রেশন তালিকা</h2>
+            <p>অ্যাসোসিয়েশন অব ট্রেকিং ট্যুর অপারেটরস বাংলাদেশ | অ্যাডভান্সড ট্রেকিং এইড ট্রেনিং ওয়ার্কশপ ২০২৭ ও গেট-টুগেদার</p>
+          </div>
+          <div class="print-sheet-meta" id="print-sheet-meta"></div>
+        </div>
+        <div id="print-sheet-summary" class="print-sheet-summary"></div>
+        <table class="print-sheet-table">
+          <thead>
+            <tr>
+              <th>নং</th>
+              <th>রেজিস্ট্রেশন নম্বর</th>
+              <th>গ্রুপের নাম</th>
+              <th>মূল অ্যাডমিন ও ফোন</th>
+              <th>লিডার</th>
+              <th>মোট অংশগ্রহণকারী</th>
+              <th>মোট ফি</th>
+              <th>স্বাক্ষর</th>
+            </tr>
+          </thead>
+          <tbody id="print-sheet-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="detailsModal">
+    <div class="modal">
+      <button type="button" class="modal-close" onclick="closeModal('detailsModal')">&times;</button>
+      <h2 class="section-title">রেজিস্ট্রেশন বিস্তারিত</h2>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="addLeaderModal">
+    <div class="modal">
+      <button type="button" class="modal-close" onclick="closeModal('addLeaderModal')">&times;</button>
+      <h2 class="section-title">অতিরিক্ত ট্রেক লিডার যুক্ত করুন</h2>
+      <p id="addLeaderMeta" class="text-muted" style="margin-bottom:12px;"></p>
+      <form onsubmit="submitAddLeaders(event)">
+        <input type="hidden" id="addLeaderRegCode">
+        <div id="newLeadersList"></div>
+        <div style="display:flex; gap:8px; margin:10px 0; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn-navy" onclick="appendNewLeaderRow()">+ আরও ১ জন লিডার</button>
+          <span id="addLeaderFeePreview" style="font-weight:700; color:var(--maroon);"></span>
+        </div>
+        <button type="submit" class="btn-primary">সংরক্ষণ ও ফি আপডেট করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">কপি হয়েছে!</div>
+
+  <script src="config.js"></script>
+  <script>
+    const AUTH_KEY = "attob_sb_session_v1";
+    let sessionData = null;
+    let adminProfile = null;
+    let groupsCache = [];
+    let registrationsCache = [];
+
+    function decodeJwtPayload(token) {
+      try {
+        const part = token.split('.')[1];
+        const json = atob(part.replace(/-/g, '+').replace(/_/g, '/'));
+        return JSON.parse(json);
+      } catch (e) { return {}; }
+    }
+
+    function saveAuthSession(data) {
+      sessionData = data;
+      try { window.sessionStorage.setItem(AUTH_KEY, JSON.stringify(data)); } catch (e) {}
+    }
+
+    function getAuthSession() {
+      if (sessionData && sessionData.access_token) return sessionData;
+      try {
+        const raw = window.sessionStorage.getItem(AUTH_KEY);
+        if (raw) { sessionData = JSON.parse(raw); return sessionData; }
+      } catch (e) {}
+      return null;
+    }
+
+
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('adminEmailInput').value.trim();
+      const password = document.getElementById('adminPasswordInput').value;
+
+      if (!isSupabaseConfigured()) {
+        return alert("Supabase কনফিগারেশন (config.js) সেট করা হয়নি। লাইভ লগইনের জন্য config.js-এ URL ও Anon Key বসান।");
+      }
+
+      try {
+        const res = await fetch(`${SUPABASE_CONFIG.url}/auth/v1/token?grant_type=password`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_CONFIG.anonKey,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email, password })
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error_description || json.msg || 'লগইন ব্যর্থ');
+
+        saveAuthSession(json);
+        const payload = decodeJwtPayload(json.access_token);
+        const meta = payload.user_metadata || {};
+        adminProfile = {
+          email: payload.email || email,
+          name: meta.display_name || payload.email || email,
+          role: meta.role === 'super' ? 'super' : 'normal'
+        };
+        showDashboard();
+        showToast(`স্বাগতম, ${adminProfile.name}!`);
+      } catch (err) {
+        alert("এডমিন লগইন ব্যর্থ: " + err.message);
+      }
+    }
+
+    function adminLogout() {
+      sessionData = null;
+      adminProfile = null;
+      try { window.sessionStorage.removeItem(AUTH_KEY); } catch (e) {}
+      document.getElementById('admin-dashboard').classList.add('hidden');
+      document.getElementById('admin-login-box').classList.remove('hidden');
+    }
+
+    function showDashboard() {
+      document.getElementById('admin-login-box').classList.add('hidden');
+      document.getElementById('admin-dashboard').classList.remove('hidden');
+      const isSuper = adminProfile.role === 'super';
+      const badge = document.getElementById('logged-admin-badge');
+      badge.textContent = `লগইনকৃত: ${adminProfile.name} (${isSuper ? 'সুপার এডমিন' : 'নরমাল এডমিন - শুধু কনফার্ম'})`;
+      badge.classList.toggle('super', isSuper);
+      document.getElementById('group-manager-card').classList.toggle('hidden', !isSuper);
+      document.getElementById('payment-manager-card').classList.toggle('hidden', !isSuper);
+      document.getElementById('btn-print-list').classList.toggle('hidden', !isSuper);
+      loadDashboardData();
+    }
+
+    async function loadDashboardData() {
+      const sess = getAuthSession();
+      if (!sess) return;
+      if (sess.local || !isSupabaseConfigured()) {
+        const localGroups = JSON.parse(localStorage.getItem('attob_local_groups_v1') || 'null') || [{ id: 'g1', name: 'গৃহত্যাগী ট্যুর এন্ড ট্রাভেল' }];
+        const localRegs = JSON.parse(localStorage.getItem('attob_local_regs_v1') || '[]').map((r, idx) => ({
+          id: r.id || (r.reg_code || ('loc_' + idx)),
+          reg_code: r.reg_code || ('ATTOB-' + String(idx + 1).padStart(3, '0')),
+          created_at: r.created_at || new Date().toISOString(),
+          group_name: r.group_name,
+          admin_name: r.admin_name,
+          admin_phone: r.admin_phone,
+          admin_blood: r.admin_blood,
+          leader_count: Array.isArray(r.leaders) ? r.leaders.length : (r.leader_count || 0),
+          leaders: r.leaders || [],
+          total_fee: r.total_fee || (1300 + ((Array.isArray(r.leaders) ? r.leaders.length : (r.leader_count || 0)) * 700)),
+          pay_method: r.pay_method,
+          sender_info: r.sender_info,
+          trx_id: r.trx_id || 'দেওয়া হয়নি',
+          status: r.status || 'Pending',
+          action_by: r.action_by || '',
+          action_at: r.action_at || null
+        }));
+        groupsCache = localGroups;
+        registrationsCache = localRegs;
+        localStorage.setItem('attob_local_regs_v1', JSON.stringify(localRegs));
+        renderGroupTags();
+        renderAdminTable();
+        loadPaymentSettingsAdmin();
+        return;
+      }
+      try {
+        const [gRows, rRows] = await Promise.all([
+          sbRequest('/rest/v1/groups?select=id,name&order=created_at.asc', { token: sess.access_token }),
+          sbRequest('/rest/v1/registrations?select=*&order=created_at.desc', { token: sess.access_token })
+        ]);
+        groupsCache = Array.isArray(gRows) ? gRows : [];
+        registrationsCache = Array.isArray(rRows) ? rRows : [];
+        renderGroupTags();
+        renderAdminTable();
+      } catch (err) {
+        alert("ডাটা লোড করতে সমস্যা হয়েছে: " + err.message);
+      }
+    }
+
+    function renderGroupTags() {
+      const box = document.getElementById('group-tags-container');
+      box.innerHTML = groupsCache.length
+        ? groupsCache.map(g => `<span class="group-tag">${escapeHtml(g.name)} <button type="button" onclick="removeGroup('${escapeHtml(g.id)}', '${escapeHtml(g.name).replace(/'/g, "\'")}')">&times;</button></span>`).join('')
+        : `<span class="text-muted">তালিকায় কোনো গ্রুপ নেই।</span>`;
+    }
+
+    async function addGroup() {
+      if (!adminProfile || adminProfile.role !== 'super') return alert("শুধু সুপার এডমিন গ্রুপ যুক্ত করতে পারবেন।");
+      const inp = document.getElementById('newGroupName');
+      const name = inp.value.trim();
+      if (!name) return alert("গ্রুপের নাম লিখুন।");
+      const sess = getAuthSession();
+      try {
+        if (sess.local || !isSupabaseConfigured()) {
+          const list = JSON.parse(localStorage.getItem('attob_local_groups_v1') || 'null') || [{ id: 'g1', name: 'গৃহত্যাগী ট্যুর এন্ড ট্রাভেল' }];
+          list.push({ id: 'g_' + Date.now(), name });
+          localStorage.setItem('attob_local_groups_v1', JSON.stringify(list));
+        } else {
+          await sbRequest('/rest/v1/groups', {
+            method: 'POST',
+            token: sess.access_token,
+            prefer: 'return=representation',
+            body: { name }
+          });
+        }
+        inp.value = "";
+        showToast("নতুন গ্রুপ যুক্ত হয়েছে!");
+        loadDashboardData();
+      } catch (err) {
+        alert("গ্রুপ যুক্ত করা যায়নি: " + err.message);
+      }
+    }
+
+    async function removeGroup(id, name) {
+      if (!adminProfile || adminProfile.role !== 'super') return;
+      if (!confirm(`"${name}" তালিকা থেকে মুছে ফেলতে চান?`)) return;
+      const sess = getAuthSession();
+      try {
+        if (sess.local || !isSupabaseConfigured()) {
+          const list = JSON.parse(localStorage.getItem('attob_local_groups_v1') || '[]').filter(g => g.id !== id);
+          localStorage.setItem('attob_local_groups_v1', JSON.stringify(list));
+        } else {
+          await sbRequest(`/rest/v1/groups?id=eq.${id}`, {
+            method: 'DELETE',
+            token: sess.access_token
+          });
+        }
+        showToast("গ্রুপটি মুছে ফেলা হয়েছে।");
+        loadDashboardData();
+      } catch (err) {
+        alert("মুছতে সমস্যা হয়েছে: " + err.message);
+      }
+    }
+
+    function renderAdminTable() {
+      const isSuper = adminProfile && adminProfile.role === 'super';
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('statusFilter').value;
+
+      let totalPeople = 0, confirmedAmount = 0, pendingCount = 0;
+      registrationsCache.forEach(r => {
+        const lCount = Array.isArray(r.leaders) ? r.leaders.length : (r.leader_count || 0);
+        totalPeople += (1 + lCount);
+        if (r.status === 'Confirmed') confirmedAmount += (r.total_fee || 0);
+        if (r.status === 'Pending') pendingCount++;
+      });
+
+      document.getElementById('stat-groups').textContent = toBn(registrationsCache.length);
+      document.getElementById('stat-people').textContent = toBn(totalPeople);
+      document.getElementById('stat-amount').textContent = `${toBn(confirmedAmount.toLocaleString('en-IN'))} ৳`;
+      document.getElementById('stat-pending').textContent = toBn(pendingCount);
+
+      const filtered = registrationsCache.filter(r => {
+        const matchStatus = (statusFilter === 'ALL') || (r.status === statusFilter);
+        const hay = `${r.reg_code} ${r.group_name} ${r.admin_name} ${r.admin_phone} ${r.trx_id} ${r.action_by || ''}`.toLowerCase();
+        return matchStatus && (!q || hay.includes(q));
+      });
+
+      const tbody = document.getElementById('admin-table-body');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--muted);">কোনো রেজিস্ট্রেশন পাওয়া যায়নি।</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const leaders = Array.isArray(r.leaders) ? r.leaders : [];
+        const badgeClass = r.status === 'Confirmed' ? 'badge-confirmed' : (r.status === 'Rejected' ? 'badge-rejected' : 'badge-pending');
+        const badgeLabel = r.status === 'Confirmed' ? 'কনফার্মড' : (r.status === 'Rejected' ? 'বাতিল' : 'অপেক্ষমাণ');
+        const actionInfo = r.action_by
+          ? `<div style="margin-top:4px; font-size:0.82rem; color:var(--navy);"><strong>${escapeHtml(r.action_by)}</strong><br><span class="text-muted">${formatBnDate(r.action_at)}</span></div>`
+          : `<div class="text-muted" style="font-size:0.8rem; margin-top:4px;">যাচাই হয়নি</div>`;
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(r.reg_code)}</strong><br><span class="text-muted">${formatBnDate(r.created_at)}</span></td>
+            <td><strong>${escapeHtml(r.group_name)}</strong><br>${escapeHtml(r.admin_name)} (${escapeHtml(r.admin_blood)})<br><span class="text-muted">${escapeHtml(r.admin_phone)}</span></td>
+            <td>লিডার: ${toBn(leaders.length)} জন<br><strong>মোট: ${toBn(Number(r.total_fee || 0).toLocaleString('en-IN'))} ৳</strong></td>
+            <td>${escapeHtml(r.pay_method)}<br><span class="text-muted">TrxID: ${escapeHtml(r.trx_id)}</span><br><span class="text-muted">প্রেরক: ${escapeHtml(r.sender_info)}</span></td>
+            <td><span class="badge ${badgeClass}">${badgeLabel}</span>${actionInfo}</td>
+            <td>
+              <div class="action-btns">
+                <button type="button" class="btn-sm btn-view" onclick="viewDetails('${escapeHtml(r.id)}')">বিস্তারিত</button>
+                ${isSuper && leaders.length < MAX_LEADERS ? `<button type="button" class="btn-sm btn-leader" onclick="openAddLeaderModal('${escapeHtml(r.reg_code)}')">+ লিডার</button>` : ''}
+                ${r.status !== 'Confirmed' ? `<button type="button" class="btn-sm btn-confirm" onclick="updateStatus('${escapeHtml(r.id)}', 'Confirmed')">কনফার্ম</button>` : ''}
+                ${(isSuper && r.status !== 'Rejected') ? `<button type="button" class="btn-sm btn-reject" onclick="updateStatus('${escapeHtml(r.id)}', 'Rejected')">বাতিল</button>` : ''}
+                ${isSuper ? `<button type="button" class="btn-sm btn-delete" onclick="deleteRecord('${escapeHtml(r.id)}')">মুছুন</button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openAddLeaderModal(regCode) {
+      if (!adminProfile || adminProfile.role !== 'super') return alert("শুধু সুপার এডমিন লিডার যুক্ত করতে পারবেন।");
+      const r = registrationsCache.find(x => x.reg_code === regCode);
+      if (!r) return;
+      const currentCount = Array.isArray(r.leaders) ? r.leaders.length : (r.leader_count || 0);
+      if (currentCount >= MAX_LEADERS) return alert("সর্বোচ্চ ১০ জন ট্রেক লিডার যুক্ত করা সম্ভব।");
+
+      document.getElementById('addLeaderRegCode').value = regCode;
+      document.getElementById('addLeaderMeta').textContent =
+        `রেজিস্ট্রেশন: ${regCode} | গ্রুপ: ${r.group_name} | বর্তমান লিডার: ${toBn(currentCount)} জন (সর্বোচ্চ ১০ জন, প্রতি নতুন লিডার ৭০০ ৳)`;
+      document.getElementById('newLeadersList').innerHTML = '';
+      appendNewLeaderRow();
+      document.getElementById('addLeaderModal').style.display = 'flex';
+    }
+
+    function appendNewLeaderRow() {
+      const regCode = document.getElementById('addLeaderRegCode').value;
+      const r = registrationsCache.find(x => x.reg_code === regCode);
+      const currentCount = r && Array.isArray(r.leaders) ? r.leaders.length : 0;
+      const wrap = document.getElementById('newLeadersList');
+      const remaining = MAX_LEADERS - currentCount - wrap.children.length;
+      if (remaining <= 0) return alert("আর লিডার যুক্ত করা যাবে না (সর্বোচ্চ ১০ জন)।");
+
+      const idx = wrap.children.length + 1;
+      const div = document.createElement('div');
+      div.className = 'leader-card';
+      div.innerHTML = `
+        <h4>নতুন লিডার #${toBn(idx)}</h4>
+        <div class="form-grid">
+          <div class="form-group"><label>নাম <span class="req">*</span></label><input type="text" class="new-leader-name" required placeholder="লিডারের নাম"></div>
+          <div class="form-group"><label>ফোন নম্বর <span class="req">*</span></label><input type="tel" class="new-leader-phone" required placeholder="01XXXXXXXXX"></div>
+        </div>
+      `;
+      wrap.appendChild(div);
+      updateAddLeaderFeePreview();
+    }
+
+    function updateAddLeaderFeePreview() {
+      const count = document.querySelectorAll('#newLeadersList .leader-card').length;
+      const fee = count * LEADER_FEE;
+      document.getElementById('addLeaderFeePreview').textContent =
+        `নতুন যুক্ত হচ্ছে: ${toBn(count)} জন | অতিরিক্ত ফি: ${toBn(fee.toLocaleString('en-IN'))} ৳`;
+    }
+
+    async function submitAddLeaders(e) {
+      e.preventDefault();
+      if (!adminProfile || adminProfile.role !== 'super') return alert("শুধু সুপার এডমিন লিডার যুক্ত করতে পারবেন।");
+      const regCode = document.getElementById('addLeaderRegCode').value;
+      const names = [...document.querySelectorAll('.new-leader-name')].map(el => el.value.trim());
+      const phones = [...document.querySelectorAll('.new-leader-phone')].map(el => normalizePhone(el.value));
+      const newLeaders = names.map((name, i) => ({ name, phone: phones[i] || '' }));
+      if (!newLeaders.length) return;
+
+      const sess = getAuthSession();
+      try {
+        if (sess && !sess.local && isSupabaseConfigured()) {
+          await sbRequest('/rest/v1/rpc/add_trek_leaders', {
+            method: 'POST',
+            token: sess.access_token,
+            body: { p_reg_code: regCode, p_new_leaders: newLeaders }
+          });
+        } else {
+          const list = JSON.parse(localStorage.getItem('attob_local_regs_v1') || '[]');
+          const target = list.find(x => x.reg_code === regCode);
+          if (!target) throw new Error("রেজিস্ট্রেশন পাওয়া যায়নি।");
+          const merged = [...(target.leaders || []), ...newLeaders];
+          if (merged.length > MAX_LEADERS) throw new Error("সর্বোচ্চ ১০ জন ট্রেক লিডার যুক্ত করা সম্ভব।");
+          target.leaders = merged;
+          target.leader_count = merged.length;
+          target.total_fee = ADMIN_FEE + (merged.length * LEADER_FEE);
+          localStorage.setItem('attob_local_regs_v1', JSON.stringify(list));
+        }
+        closeModal('addLeaderModal');
+        showToast("নতুন ট্রেক লিডার ও ফি আপডেট হয়েছে!");
+        loadDashboardData();
+      } catch (err) {
+        alert("লিডার যুক্ত করা যায়নি: " + err.message);
+      }
+    }
+
+    async function updateStatus(id, status) {
+      if (!adminProfile) return;
+      if (adminProfile.role !== 'super' && status !== 'Confirmed') return alert("নরমাল এডমিন শুধু কনফার্ম করতে পারবেন।");
+      const sess = getAuthSession();
+      try {
+        if (sess.local || !isSupabaseConfigured()) {
+          const list = JSON.parse(localStorage.getItem('attob_local_regs_v1') || '[]');
+          const target = list.find(x => (x.id || x.reg_code) === id || x.reg_code === id);
+          if (target) {
+            target.status = status;
+            target.action_by = adminProfile.name;
+            target.action_at = new Date().toISOString();
+            localStorage.setItem('attob_local_regs_v1', JSON.stringify(list));
+          }
+        } else {
+          await sbRequest(`/rest/v1/registrations?id=eq.${id}`, {
+            method: 'PATCH',
+            token: sess.access_token,
+            body: {
+              status,
+              action_by: adminProfile.name,
+              action_at: new Date().toISOString()
+            }
+          });
+        }
+        showToast(`${status === 'Confirmed' ? 'কনফার্ম' : 'বাতিল'} হয়েছে!`);
+        loadDashboardData();
+      } catch (err) {
+        alert("আপডেট ব্যর্থ: " + err.message);
+      }
+    }
+
+    async function deleteRecord(id) {
+      if (!adminProfile || adminProfile.role !== 'super') return alert("শুধু সুপার এডমিন মুছতে পারবেন।");
+      if (!confirm("আপনি কি নিশ্চিত যে এই রেজিস্ট্রেশনটি মুছে ফেলতে চান?")) return;
+      const sess = getAuthSession();
+      try {
+        if (sess.local || !isSupabaseConfigured()) {
+          const list = JSON.parse(localStorage.getItem('attob_local_regs_v1') || '[]').filter(x => (x.id || x.reg_code) !== id && x.reg_code !== id);
+          localStorage.setItem('attob_local_regs_v1', JSON.stringify(list));
+        } else {
+          await sbRequest(`/rest/v1/registrations?id=eq.${id}`, {
+            method: 'DELETE',
+            token: sess.access_token
+          });
+        }
+        showToast("মুছে ফেলা হয়েছে!");
+        loadDashboardData();
+      } catch (err) {
+        alert("মুছতে সমস্যা হয়েছে: " + err.message);
+      }
+    }
+
+    function viewDetails(id) {
+      const r = registrationsCache.find(x => x.id === id);
+      if (!r) return;
+      const leaders = Array.isArray(r.leaders) ? r.leaders : [];
+      const leadersHtml = leaders.length
+        ? leaders.map((l, i) => `<li><strong>লিডার #${toBn(i+1)}:</strong> ${escapeHtml(l.name)} | ফোন: ${escapeHtml(l.phone)}</li>`).join('')
+        : '<li>কোনো ট্রেক লিডার যুক্ত করা হয়নি।</li>';
+
+      document.getElementById('modal-content').innerHTML = `
+        <p><strong>রেজিস্ট্রেশন নম্বর:</strong> ${escapeHtml(r.reg_code)}</p>
+        <p><strong>গ্রুপের নাম:</strong> ${escapeHtml(r.group_name)}</p>
+        <p><strong>মূল অ্যাডমিন:</strong> ${escapeHtml(r.admin_name)} (${escapeHtml(r.admin_blood)}) - ${escapeHtml(r.admin_phone)}</p>
+        <p><strong>মোট ফি:</strong> ${toBn(Number(r.total_fee || 0).toLocaleString('en-IN'))} টাকা</p>
+        <p><strong>পেমেন্ট মাধ্যম:</strong> ${escapeHtml(r.pay_method)} | <strong>প্রেরক:</strong> ${escapeHtml(r.sender_info)} | <strong>TrxID:</strong> ${escapeHtml(r.trx_id)}</p>
+        <p><strong>স্ট্যাটাস:</strong> ${escapeHtml(r.status)}</p>
+        <hr style="margin:12px 0; border:none; border-top:1px solid #e5e7eb;">
+        <h4 style="color:var(--navy); margin-bottom:6px;">ট্রেক লিডারদের তালিকা (${toBn(leaders.length)} জন):</h4>
+        <ul style="padding-left:20px;">${leadersHtml}</ul>
+      `;
+      document.getElementById('detailsModal').style.display = 'flex';
+    }
+
+
+    async function loadPaymentSettingsAdmin() {
+      if (!adminProfile || adminProfile.role !== 'super') return;
+      let info = Object.assign({}, DEFAULT_PAYMENT_INFO);
+      try {
+        const localSaved = JSON.parse(localStorage.getItem('attob_payment_settings_v1') || 'null');
+        if (localSaved) info = Object.assign(info, localSaved);
+      } catch (e) {}
+      const sess = getAuthSession();
+      if (sess && !sess.local && isSupabaseConfigured()) {
+        try {
+          const rows = await sbRequest('/rest/v1/payment_settings?id=eq.1&select=bkash,nagad,rocket,dbbl,city_bank', { token: sess.access_token });
+          if (Array.isArray(rows) && rows.length) info = Object.assign(info, rows[0]);
+        } catch (e) {
+          console.warn('Payment admin load error:', e.message);
+        }
+      }
+      document.getElementById('payBkashInput').value = info.bkash || '';
+      document.getElementById('payNagadInput').value = info.nagad || '';
+      document.getElementById('payRocketInput').value = info.rocket || '';
+      document.getElementById('payDbblInput').value = info.dbbl || '';
+      document.getElementById('payCityInput').value = info.city_bank || '';
+    }
+
+    async function savePaymentSettings(e) {
+      e.preventDefault();
+      if (!adminProfile || adminProfile.role !== 'super') return alert("শুধু সুপার এডমিন পেমেন্ট তথ্য পরিবর্তন করতে পারবেন।");
+      const payload = {
+        bkash: document.getElementById('payBkashInput').value.trim(),
+        nagad: document.getElementById('payNagadInput').value.trim(),
+        rocket: document.getElementById('payRocketInput').value.trim(),
+        dbbl: document.getElementById('payDbblInput').value.trim(),
+        city_bank: document.getElementById('payCityInput').value.trim(),
+        updated_at: new Date().toISOString(),
+        updated_by: adminProfile.name
+      };
+      localStorage.setItem('attob_payment_settings_v1', JSON.stringify(payload));
+      const sess = getAuthSession();
+      try {
+        if (sess && !sess.local && isSupabaseConfigured()) {
+          await sbRequest('/rest/v1/payment_settings?on_conflict=id', {
+            method: 'POST',
+            token: sess.access_token,
+            prefer: 'resolution=merge-duplicates,return=representation',
+            body: Object.assign({ id: 1 }, payload)
+          });
+        }
+        showToast("পেমেন্ট অ্যাকাউন্ট তথ্য সংরক্ষণ হয়েছে!");
+      } catch (err) {
+        alert("Supabase-এ সংরক্ষণ ব্যর্থ: " + err.message);
+      }
+    }
+
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function printRegistrationList() {
+      if (!adminProfile || adminProfile.role !== 'super') return alert("শুধু সুপার এডমিন প্রিন্ট করতে পারবেন।");
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('statusFilter').value;
+
+      const filtered = registrationsCache.filter(r => {
+        const matchStatus = (statusFilter === 'ALL') || (r.status === statusFilter);
+        const hay = `${r.reg_code} ${r.group_name} ${r.admin_name} ${r.admin_phone} ${r.trx_id} ${r.action_by || ''}`.toLowerCase();
+        return matchStatus && (!q || hay.includes(q));
+      });
+
+      const totalPeople = filtered.reduce((sum, r) => sum + 1 + (Array.isArray(r.leaders) ? r.leaders.length : (r.leader_count || 0)), 0);
+      const totalFee = filtered.reduce((sum, r) => sum + (r.total_fee || 0), 0);
+      const confirmedFee = filtered.filter(r => r.status === 'Confirmed').reduce((sum, r) => sum + (r.total_fee || 0), 0);
+
+      document.getElementById('print-sheet-meta').innerHTML = `
+        <div><strong>প্রিন্টের সময়:</strong> ${new Date().toLocaleString('bn-BD')}</div>
+        <div><strong>ফিল্টার:</strong> ${statusFilter === 'ALL' ? 'সকল স্ট্যাটাস' : statusFilter}</div>
+      `;
+
+      document.getElementById('print-sheet-summary').innerHTML = `
+        <span>মোট গ্রুপ: ${toBn(filtered.length)}</span>
+        <span>•</span>
+        <span>মোট অংশগ্রহণকারী: ${toBn(totalPeople)} জন</span>
+        <span>•</span>
+        <span>মোট ফি: ${toBn(totalFee.toLocaleString('en-IN'))} ৳</span>
+        <span>•</span>
+        <span>কনফার্মড ফি: ${toBn(confirmedFee.toLocaleString('en-IN'))} ৳</span>
+      `;
+
+      const tbody = document.getElementById('print-sheet-body');
+      tbody.innerHTML = filtered.length ? filtered.map((r, idx) => {
+        const leaders = Array.isArray(r.leaders) ? r.leaders : [];
+        const leadersText = leaders.length ? leaders.map((l, i) => `${toBn(i + 1)}. ${escapeHtml(l.name)}`).join('<br>') : '-';
+        return `
+          <tr>
+            <td>${toBn(idx + 1)}</td>
+            <td><strong>${escapeHtml(r.reg_code)}</strong></td>
+            <td>${escapeHtml(r.group_name)}</td>
+            <td>${escapeHtml(r.admin_name)}<br>${escapeHtml(r.admin_phone)}</td>
+            <td>${leadersText}</td>
+            <td style="white-space:nowrap;">${toBn(1 + leaders.length)} জন</td>
+            <td style="white-space:nowrap;">${toBn(Number(r.total_fee || 0).toLocaleString('en-IN'))} ৳</td>
+            <td style="min-width:130px; height:32px;"></td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="8" style="text-align:center; padding:16px;">কোনো রেজিস্ট্রেশন নেই।</td></tr>`;
+
+      document.body.classList.add('printing-admin-list');
+      const cleanup = () => {
+        document.body.classList.remove('printing-admin-list');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+      setTimeout(cleanup, 1500);
+    }
+
+    (function initAdmin() {
+      const hint = document.getElementById('adminModeHint');
+      if (hint) {
+        hint.textContent = isSupabaseConfigured()
+          ? "লাইভ Supabase Auth মোড সক্রিয়।"
+          : "";
+      }
+      const sess = getAuthSession();
+      if (sess && sess.local && sess.profile) {
+        adminProfile = sess.profile;
+        showDashboard();
+        return;
+      }
+      if (sess && sess.access_token) {
+        const payload = decodeJwtPayload(sess.access_token);
+        if (payload.exp && payload.exp * 1000 > Date.now()) {
+          const meta = payload.user_metadata || {};
+          adminProfile = {
+            email: payload.email || '',
+            name: meta.display_name || payload.email || 'Admin',
+            role: meta.role === 'super' ? 'super' : 'normal'
+          };
+          showDashboard();
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

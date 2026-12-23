@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATTOB ট্রেইনিং প্রোগ্রাম ও গেট-টুগেদার - রেজিস্ট্রেশন ও ইনভয়েস</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --maroon: #800000;
+      --maroon-dark: #5c0000;
+      --navy: #001f3f;
+      --navy-light: #0a315c;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --success: #15803d;
+      --warning: #b45309;
+      --danger: #b91c1c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--maroon) 100%);
+      color: #fff;
+      padding: 24px 16px 18px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    header h1 { font-size: 1.65rem; font-weight: 700; margin-bottom: 6px; }
+    header p { max-width: 780px; margin: 0 auto; font-size: 0.98rem; opacity: 0.92; }
+
+    .nav-tabs { display: flex; justify-content: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .nav-btn {
+      background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35);
+      padding: 8px 20px; border-radius: 30px; font-family: inherit; font-size: 0.95rem;
+      font-weight: 600; cursor: pointer; transition: all 0.2s; text-decoration: none;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.28); }
+    .nav-btn.active { background: #fff; color: var(--navy); border-color: #fff; }
+
+    .container { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+
+    .card {
+      background: var(--card); border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      padding: 24px; margin-bottom: 20px; border-top: 4px solid var(--maroon);
+    }
+    .card.navy-border { border-top-color: var(--navy); }
+
+    h2.section-title {
+      color: var(--navy); font-size: 1.25rem; margin-bottom: 14px; padding-bottom: 8px;
+      border-bottom: 2px solid #e5e7eb; display: flex; align-items: center; gap: 8px;
+    }
+
+    .fee-banner { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 8px; }
+    .fee-box { background: #fdf2f2; border: 1px solid #f5c2c7; border-radius: 8px; padding: 12px 16px; }
+    .fee-box strong { color: var(--maroon); font-size: 1.15rem; display: block; }
+    .payment-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 12px; }
+    .pay-item {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; grid-column: span 2;
+    }
+    .pay-item.bank-wide { grid-column: span 3; }
+    @media (max-width: 720px) {
+      .payment-grid { grid-template-columns: 1fr; }
+      .pay-item, .pay-item.bank-wide { grid-column: span 1; }
+    }
+    .pay-item .label { font-weight: 700; color: var(--navy); font-size: 0.95rem; }
+    .pay-item .val { font-size: 0.9rem; color: var(--text); word-break: break-word; }
+    .copy-btn {
+      background: var(--navy); color: #fff; border: none; border-radius: 6px;
+      padding: 4px 10px; font-size: 0.78rem; font-family: inherit; cursor: pointer; white-space: nowrap;
+    }
+    .copy-btn:hover { background: var(--maroon); }
+    .copy-btn.copied { background: var(--success); }
+
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; color: #374151; font-size: 0.95rem; }
+    label .req { color: var(--maroon); }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-family: inherit; font-size: 0.96rem; transition: border-color 0.2s; background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(0,31,63,0.1);
+    }
+
+    .leader-card { background: #f9fafb; border: 1px dashed var(--navy); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+    .leader-card h4 { color: var(--maroon); margin-bottom: 10px; font-size: 1rem; }
+
+    .total-fee-bar {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light)); color: #fff;
+      padding: 16px 20px; border-radius: 10px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 10px; margin: 18px 0;
+    }
+    .total-fee-bar .formula { font-size: 0.95rem; opacity: 0.9; }
+    .total-fee-bar .amount { font-size: 1.5rem; font-weight: 700; color: #fde047; }
+
+    .btn-primary {
+      background: var(--maroon); color: #fff; border: none; padding: 12px 26px; border-radius: 8px;
+      font-family: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer; width: 100%; transition: background 0.2s;
+    }
+    .btn-primary:hover { background: var(--maroon-dark); }
+
+    .btn-navy {
+      background: var(--navy); color: #fff; border: none; padding: 10px 22px; border-radius: 8px;
+      font-family: inherit; font-size: 0.98rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-navy:hover { background: var(--navy-light); }
+
+    .btn-sm { padding: 9px 16px; border: none; border-radius: 8px; font-family: inherit; font-size: 0.94rem; font-weight: 600; cursor: pointer; color: #fff; }
+    .btn-confirm { background: var(--success); }
+    .btn-delete { background: var(--danger); }
+
+    .success-box { display: none; text-align: center; padding: 32px 20px; }
+    .success-box .icon {
+      width: 64px; height: 64px; line-height: 64px; border-radius: 50%;
+      background: #dcfce7; color: var(--success); font-size: 2rem; font-weight: 700; margin: 0 auto 12px;
+    }
+    .booking-id-pill {
+      display: inline-block; background: #e0f2fe; color: var(--navy); font-weight: 700;
+      font-size: 1.2rem; padding: 8px 20px; border-radius: 30px; margin: 12px 0; border: 1px solid #bae6fd;
+    }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+    .badge-confirmed { background: #dcfce7; color: #166534; }
+    .badge-rejected { background: #fee2e2; color: #991b1b; }
+
+    .invoice-paper { background: #fff; border: 2px solid var(--navy); border-radius: 10px; padding: 28px; max-width: 780px; margin: 0 auto; }
+    .invoice-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      border-bottom: 2px solid var(--maroon); padding-bottom: 14px; margin-bottom: 18px; flex-wrap: wrap; gap: 10px;
+    }
+    .invoice-brand h2 { color: var(--navy); font-size: 1.45rem; }
+    .invoice-brand p { color: var(--muted); font-size: 0.9rem; }
+    .invoice-meta { text-align: right; }
+    .invoice-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    .invoice-table th, .invoice-table td { border: 1px solid #d1d5db; padding: 9px 12px; }
+    .invoice-table th { background: #f1f5f9; color: var(--navy); }
+    .invoice-total-row td { font-weight: 700; font-size: 1.05rem; background: #fdf2f2; color: var(--maroon); }
+    .invoice-footer {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-top: 24px; padding-top: 12px; border-top: 1px dashed #cbd5e1; font-size: 0.9rem; color: var(--muted);
+    }
+
+    .hidden { display: none !important; }
+    .text-muted { color: var(--muted); font-size: 0.88rem; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: #fff;
+      padding: 10px 18px; border-radius: 8px; font-weight: 600; box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+      z-index: 2000; opacity: 0; transform: translateY(10px); transition: all 0.25s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      header, .no-print, #toast { display: none !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .invoice-paper { border: none; padding: 10px; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ATTOB ট্রেইনিং প্রোগ্রাম ও গেট-টুগেদার - রেজিস্ট্রেশন ফর্ম</h1>
+    <p>অ্যাসোসিয়েশন অব ট্রেকিং ট্যুর অপারেটরস বাংলাদেশ (ATTOB)-এর আয়োজনে অ্যাডভান্সড ট্রেকিং এইড ট্রেনিং ওয়ার্কশপ ২০২৭ এবং গেট-টুগেদার প্রোগ্রামের রেজিস্ট্রেশন ফর্ম।</p>
+    <div class="nav-tabs">
+      <button type="button" id="tab-btn-form" class="nav-btn active" onclick="switchTab('form')">রেজিস্ট্রেশন ফর্ম</button>
+      <button type="button" id="tab-btn-user" class="nav-btn" onclick="switchTab('user')">ইউজার লগইন ও ইনভয়েস</button>
+      <a class="nav-btn" href="admin.html">এডমিন প্যানেল</a>
+    </div>
+  </header>
+
+  <div id="view-form" class="container">
+    <div class="card navy-border">
+      <h2 class="section-title">রেজিস্ট্রেশন ফি ও পেমেন্ট মাধ্যম</h2>
+      <div class="fee-banner">
+        <div class="fee-box"><span>মূল অ্যাডমিন (বাধ্যতামূলক)</span><strong>১,৩০০ টাকা</strong></div>
+        <div class="fee-box"><span>ট্রেক লিডার (সর্বোচ্চ ১০ জন)</span><strong>জন প্রতি ৭০০ টাকা</strong></div>
+      </div>
+      <div class="payment-grid" id="payment-grid-container"></div>
+      <p class="text-muted" style="margin-top:10px;">প্রথমে মূল অ্যাডমিন ও সর্বোচ্চ ১০ জন ট্রেক লিডার নিয়ে রেজিস্ট্রেশন করতে পারবেন। পরবর্তীতে আরও ট্রেক লিডার যুক্ত করতে চাইলে সুপার এডমিনের মাধ্যমে যুক্ত করা যাবে।</p>
+    </div>
+
+    <div class="card" id="form-card">
+      <h2 class="section-title">অংশগ্রহণকারীর তথ্য পূরণ করুন</h2>
+      <form id="registration-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>আপনার গ্রুপের নাম নির্বাচন করুন <span class="req">*</span></label>
+            <select id="groupSelect" required onchange="toggleCustomGroup()"></select>
+          </div>
+          <div class="form-group" id="customGroupWrap">
+            <label>তালিকায় গ্রুপের নাম না থাকলে এখানে লিখুন (ঐচ্ছিক)</label>
+            <input type="text" id="customGroup" placeholder="আপনার গ্রুপের নাম লিখুন">
+          </div>
+          <div class="form-group">
+            <label>মূল অ্যাডমিনের নাম <span class="req">*</span></label>
+            <input type="text" id="adminName" required placeholder="পূর্ণ নাম লিখুন">
+          </div>
+          <div class="form-group">
+            <label>মূল অ্যাডমিনের ফোন নম্বর (ইউজার লগইনের জন্য) <span class="req">*</span></label>
+            <input type="tel" id="adminPhone" required placeholder="01XXXXXXXXX">
+          </div>
+          <div class="form-group">
+            <label>মূল অ্যাডমিনের ব্লাড গ্রুপ <span class="req">*</span></label>
+            <select id="adminBlood" required>
+              <option value="">-- নির্বাচন করুন --</option>
+              <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+              <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>আপনার অ্যাকাউন্ট পাসওয়ার্ড সেট করুন <span class="req">*</span></label>
+            <input type="password" id="userPassword" required minlength="4" placeholder="কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড">
+          </div>
+          <div class="form-group full">
+            <label>আপনার গ্রুপ থেকে কয়জন ট্রেক লিডার যুক্ত করতে চান? (০ থেকে ১০ জন) <span class="req">*</span></label>
+            <select id="leaderCount" required onchange="renderLeaderFields()">
+              <option value="0">০ জন (শুধু মূল অ্যাডমিন)</option>
+              <option value="1">১ জন</option><option value="2">২ জন</option><option value="3">৩ জন</option>
+              <option value="4">৪ জন</option><option value="5">৫ জন</option><option value="6">৬ জন</option>
+              <option value="7">৭ জন</option><option value="8">৮ জন</option><option value="9">৯ জন</option>
+              <option value="10">১০ জন</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="leaders-container"></div>
+
+        <div class="total-fee-bar">
+          <div>
+            <div style="font-weight:700; font-size:1.05rem;">মোট পরিশোধযোগ্য ফি</div>
+            <div class="formula" id="fee-formula">১,৩০০ + (০ × ৭০০)</div>
+          </div>
+          <div class="amount" id="fee-total">১,৩০০ টাকা</div>
+        </div>
+
+        <h2 class="section-title" style="margin-top:20px;">পেমেন্ট নিশ্চিতকরণের তথ্য</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>পেমেন্ট মাধ্যম <span class="req">*</span></label>
+            <select id="payMethod" required>
+              <option value="">-- মাধ্যম নির্বাচন করুন --</option>
+              <option value="বিকাশ">বিকাশ পারসোনাল</option>
+              <option value="রকেট">রকেট পারসোনাল</option>
+              <option value="নগদ">নগদ পারসোনাল</option>
+              <option value="ডাচ বাংলা ব্যাংক">ডাচ বাংলা ব্যাংক (DBBL)</option>
+              <option value="City Bank PLC">City Bank PLC</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>প্রেরক নম্বর / অ্যাকাউন্ট নাম <span class="req">*</span></label>
+            <input type="text" id="senderInfo" required placeholder="যে নম্বর/নাম থেকে টাকা পাঠিয়েছেন">
+          </div>
+          <div class="form-group full">
+            <label>ট্রানজেকশন আইডি (TrxID) / রেফারেন্স নম্বর (ঐচ্ছিক)</label>
+            <input type="text" id="trxId" placeholder="উদাহরণ: 9J7H6G5F4D (না দিলেও সাবমিট হবে)">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">রেজিস্ট্রেশন সম্পন্ন করুন</button>
+      </form>
+    </div>
+
+    <div class="card success-box" id="success-box">
+      <div class="icon">✓</div>
+      <h2 style="color:var(--navy); margin-bottom:6px;">রেজিস্ট্রেশন সম্পন্ন হয়েছে!</h2>
+      <div class="booking-id-pill" id="confirm-booking-id">ATTOB-001</div>
+      <p id="confirm-summary" style="margin-bottom:18px;"></p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:20px;">
+        <button type="button" class="btn-navy" onclick="openMyInvoiceAfterSubmit()">ইনভয়েস দেখুন ও প্রিন্ট করুন</button>
+        <button type="button" class="btn-sm btn-confirm" onclick="resetForm()">নতুন রেজিস্ট্রেশন</button>
+      </div>
+      <div id="submitted-invoice-preview"></div>
+    </div>
+  </div>
+
+  <!-- USER LOGIN & INVOICE VIEW -->
+  <div id="view-user" class="container hidden">
+    <div class="card navy-border no-print" id="user-login-box" style="max-width:460px; margin:30px auto;">
+      <h2 class="section-title">ইউজার লগইন (স্ট্যাটাস ও ইনভয়েস)</h2>
+      <form onsubmit="handleUserLogin(event)">
+        <div class="form-group"><label>রেজিস্ট্রেশনকৃত ফোন নম্বর</label><input type="tel" id="userLoginPhone" required placeholder="01XXXXXXXXX"></div>
+        <div class="form-group"><label>পাসওয়ার্ড</label><input type="password" id="userLoginPassword" required placeholder="আপনার পাসওয়ার্ড দিন"></div>
+        <button type="submit" class="btn-primary">লগইন করুন</button>
+        <p id="userLoginModeHint" class="text-muted" style="margin-top:10px; text-align:center;"></p>
+      </form>
+    </div>
+
+    <div id="user-dashboard" class="hidden">
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+        <h2 style="color:var(--navy);">আমার রেজিস্ট্রেশন ও ইনভয়েস</h2>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-navy" onclick="refreshUserInvoices()">রিফ্রেশ</button>
+          <button type="button" class="btn-sm btn-confirm" onclick="window.print()">প্রিন্ট / PDF ইনভয়েস</button>
+          <button type="button" class="btn-sm btn-delete" onclick="userLogout()">লগআউট</button>
+        </div>
+      </div>
+      <div id="user-invoice-container"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">কপি হয়েছে!</div>
+
+  <script src="config.js"></script>
+  <script>
+    const USER_SESSION_KEY = "attob_user_session_v1";
+    let currentUserRecords = [];
+    let lastSubmittedRecord = null;
+
+    function switchTab(tab) {
+      document.getElementById('tab-btn-form').classList.toggle('active', tab === 'form');
+      document.getElementById('tab-btn-user').classList.toggle('active', tab === 'user');
+      document.getElementById('view-form').classList.toggle('hidden', tab !== 'form');
+      document.getElementById('view-user').classList.toggle('hidden', tab !== 'user');
+      if (tab === 'user') {
+        if (currentUserRecords.length) {
+          document.getElementById('user-login-box').classList.add('hidden');
+          document.getElementById('user-dashboard').classList.remove('hidden');
+          renderInvoiceList('user-invoice-container', currentUserRecords);
+        } else {
+          document.getElementById('user-dashboard').classList.add('hidden');
+          document.getElementById('user-login-box').classList.remove('hidden');
+        }
+      }
+    }
+
+    async function loadGroups() {
+      const sel = document.getElementById('groupSelect');
+      let groups = [...DEFAULT_GROUPS];
+      try {
+        if (isSupabaseConfigured()) {
+          const rows = await sbRequest('/rest/v1/groups?select=name&order=created_at.asc');
+          if (Array.isArray(rows) && rows.length) groups = rows.map(r => r.name);
+        }
+      } catch (e) {
+        console.warn('Groups fallback:', e.message);
+      }
+      sel.innerHTML = `<option value="">-- গ্রুপ নির্বাচন করুন --</option>` +
+        groups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('') +
+        `<option value="অন্যান্য (তালিকায় নেই)">অন্যান্য (তালিকায় নেই)</option>`;
+    }
+
+    function toggleCustomGroup() {
+      const val = document.getElementById('groupSelect').value;
+      const input = document.getElementById('customGroup');
+      input.required = (val === "অন্যান্য (তালিকায় নেই)");
+      if (input.required) input.focus();
+    }
+
+    function renderLeaderFields() {
+      const count = parseInt(document.getElementById('leaderCount').value, 10) || 0;
+      const container = document.getElementById('leaders-container');
+      container.innerHTML = "";
+      for (let i = 1; i <= count; i++) {
+        const card = document.createElement('div');
+        card.className = "leader-card";
+        card.innerHTML = `
+          <h4>ট্রেক লিডার #${toBn(i)}</h4>
+          <div class="form-grid">
+            <div class="form-group"><label>নাম <span class="req">*</span></label><input type="text" class="leader-name" required placeholder="ট্রেক লিডার #${toBn(i)}-এর নাম"></div>
+            <div class="form-group"><label>ফোন নম্বর <span class="req">*</span></label><input type="tel" class="leader-phone" required placeholder="01XXXXXXXXX"></div>
+          </div>
+        `;
+        container.appendChild(card);
+      }
+      const total = ADMIN_FEE + (count * LEADER_FEE);
+      document.getElementById('fee-formula').textContent = `১,৩০০ + (${toBn(count)} × ৭০০)`;
+      document.getElementById('fee-total').textContent = `${toBn(total.toLocaleString('en-IN'))} টাকা`;
+    }
+
+    document.getElementById('registration-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = this.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = "জমা হচ্ছে...";
+
+      try {
+        const selectedGroup = document.getElementById('groupSelect').value;
+        const customGroup = document.getElementById('customGroup').value.trim();
+        const finalGroup = (selectedGroup === "অন্যান্য (তালিকায় নেই)" || !selectedGroup) ? customGroup : (customGroup || selectedGroup);
+        if (!finalGroup) throw new Error("গ্রুপের নাম দিন।");
+
+        const leaderCount = parseInt(document.getElementById('leaderCount').value, 10) || 0;
+        const leaders = [];
+        const lNames = document.querySelectorAll('.leader-name');
+        const lPhones = document.querySelectorAll('.leader-phone');
+        for (let i = 0; i < leaderCount; i++) {
+          leaders.push({ name: lNames[i].value.trim(), phone: normalizePhone(lPhones[i].value) });
+        }
+
+        const adminName = document.getElementById('adminName').value.trim();
+        const adminPhone = normalizePhone(document.getElementById('adminPhone').value);
+        const adminBlood = document.getElementById('adminBlood').value;
+        const rawPassword = document.getElementById('userPassword').value.trim();
+        const passwordHash = await sha256Hex(rawPassword);
+        const payMethod = document.getElementById('payMethod').value;
+        const senderInfo = document.getElementById('senderInfo').value.trim();
+        const trxId = document.getElementById('trxId').value.trim() || "দেওয়া হয়নি";
+
+        let record;
+        if (isSupabaseConfigured()) {
+          const rows = await sbRequest('/rest/v1/rpc/create_registration', {
+            method: 'POST',
+            body: {
+              p_group_name: finalGroup,
+              p_admin_name: adminName,
+              p_admin_phone: adminPhone,
+              p_admin_blood: adminBlood,
+              p_password_hash: passwordHash,
+              p_leader_count: leaderCount,
+              p_leaders: leaders,
+              p_pay_method: payMethod,
+              p_sender_info: senderInfo,
+              p_trx_id: trxId
+            }
+          });
+          record = Array.isArray(rows) ? rows[0] : rows;
+        } else {
+          const localKey = 'attob_local_regs_v1';
+          const existing = JSON.parse(localStorage.getItem(localKey) || '[]');
+          const nextNum = existing.length + 1;
+          record = {
+            reg_code: 'ATTOB-' + String(nextNum).padStart(3, '0'),
+            created_at: new Date().toISOString(),
+            group_name: finalGroup,
+            admin_name: adminName,
+            admin_phone: adminPhone,
+            admin_blood: adminBlood,
+            password_hash: passwordHash,
+            leader_count: leaderCount,
+            leaders,
+            total_fee: ADMIN_FEE + (leaderCount * LEADER_FEE),
+            pay_method: payMethod,
+            sender_info: senderInfo,
+            trx_id: trxId,
+            status: 'Pending',
+            action_by: '',
+            action_at: null
+          };
+          existing.unshift(record);
+          localStorage.setItem(localKey, JSON.stringify(existing));
+        }
+
+        lastSubmittedRecord = record;
+        currentUserRecords = [record];
+        try {
+          sessionStorage.setItem(USER_SESSION_KEY, JSON.stringify({ phone: adminPhone, passHash: passwordHash }));
+        } catch (err) {}
+
+        document.getElementById('form-card').classList.add('hidden');
+        document.getElementById('success-box').style.display = 'block';
+        document.getElementById('confirm-booking-id').textContent = record.reg_code;
+        document.getElementById('confirm-summary').textContent =
+          `গ্রুপ: ${record.group_name} | মূল অ্যাডমিন: ${record.admin_name} | ট্রেক লিডার: ${toBn(record.leader_count)} জন | মোট ফি: ${toBn(Number(record.total_fee).toLocaleString('en-IN'))} টাকা`;
+        renderInvoiceList('submitted-invoice-preview', [record]);
+        showToast("রেজিস্ট্রেশন ও ইনভয়েস তৈরি হয়েছে!");
+      } catch (err) {
+        alert("রেজিস্ট্রেশন জমা দিতে সমস্যা হয়েছে: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "রেজিস্ট্রেশন সম্পন্ন করুন";
+      }
+    });
+
+    function openMyInvoiceAfterSubmit() {
+      if (!lastSubmittedRecord) return;
+      currentUserRecords = [lastSubmittedRecord];
+      switchTab('user');
+      document.getElementById('user-login-box').classList.add('hidden');
+      document.getElementById('user-dashboard').classList.remove('hidden');
+      renderInvoiceList('user-invoice-container', currentUserRecords);
+    }
+
+    function resetForm() {
+      document.getElementById('registration-form').reset();
+      renderLeaderFields();
+      document.getElementById('success-box').style.display = 'none';
+      document.getElementById('submitted-invoice-preview').innerHTML = '';
+      document.getElementById('form-card').classList.remove('hidden');
+    }
+
+    async function fetchUserInvoices(phone, passHash) {
+      if (isSupabaseConfigured()) {
+        const rows = await sbRequest('/rest/v1/rpc/user_login_invoices', {
+          method: 'POST',
+          body: { p_phone: phone, p_password_hash: passHash }
+        });
+        return Array.isArray(rows) ? rows : [];
+      }
+      const existing = JSON.parse(localStorage.getItem('attob_local_regs_v1') || '[]');
+      return existing.filter(r => normalizePhone(r.admin_phone) === phone && r.password_hash === passHash);
+    }
+
+    async function handleUserLogin(e) {
+      e.preventDefault();
+      const phone = normalizePhone(document.getElementById('userLoginPhone').value);
+      const passHash = await sha256Hex(document.getElementById('userLoginPassword').value.trim());
+
+      try {
+        const rows = await fetchUserInvoices(phone, passHash);
+        if (!rows.length) {
+          return alert("ফোন নম্বর বা পাসওয়ার্ড সঠিক নয়!");
+        }
+        currentUserRecords = rows;
+        try {
+          sessionStorage.setItem(USER_SESSION_KEY, JSON.stringify({ phone, passHash }));
+        } catch (err) {}
+        document.getElementById('user-login-box').classList.add('hidden');
+        document.getElementById('user-dashboard').classList.remove('hidden');
+        renderInvoiceList('user-invoice-container', rows);
+        showToast("লগইন সফল হয়েছে!");
+      } catch (err) {
+        alert("লগইন ব্যর্থ: " + err.message);
+      }
+    }
+
+    async function refreshUserInvoices() {
+      try {
+        const raw = sessionStorage.getItem(USER_SESSION_KEY);
+        if (!raw) return showToast("আবার লগইন করুন।");
+        const sess = JSON.parse(raw);
+        const rows = await fetchUserInvoices(sess.phone, sess.passHash);
+        if (rows.length) {
+          currentUserRecords = rows;
+          renderInvoiceList('user-invoice-container', rows);
+          showToast("ইনভয়েস আপডেট হয়েছে!");
+        }
+      } catch (e) {
+        alert("রিফ্রেশ ব্যর্থ: " + e.message);
+      }
+    }
+
+    function userLogout() {
+      currentUserRecords = [];
+      try { sessionStorage.removeItem(USER_SESSION_KEY); } catch (e) {}
+      document.getElementById('user-dashboard').classList.add('hidden');
+      document.getElementById('user-login-box').classList.remove('hidden');
+      document.getElementById('userLoginPassword').value = "";
+    }
+
+    function renderInvoiceList(targetId, records) {
+      const container = document.getElementById(targetId);
+      container.innerHTML = records.map(r => {
+        const badgeClass = r.status === 'Confirmed' ? 'badge-confirmed' : (r.status === 'Rejected' ? 'badge-rejected' : 'badge-pending');
+        const badgeLabel = r.status === 'Confirmed' ? 'কনফার্মড (Confirmed)' : (r.status === 'Rejected' ? 'বাতিল (Rejected)' : 'অপেক্ষমাণ (Pending)');
+        const verifiedLine = r.action_by
+          ? `<div style="margin-top:4px; font-size:0.88rem; color:var(--navy);"><strong>${r.status === 'Confirmed' ? 'কনফার্ম করেছেন:' : 'আপডেট করেছেন:'}</strong> ${escapeHtml(r.action_by)}<br><span class="text-muted">${formatBnDate(r.action_at)}</span></div>`
+          : `<div class="text-muted" style="margin-top:4px;">এখনো এডমিন যাচাই করেননি</div>`;
+
+        const leaders = Array.isArray(r.leaders) ? r.leaders : [];
+        const leaderRows = leaders.map((l, i) => `
+          <tr><td>ট্রেক লিডার #${toBn(i+1)}: ${escapeHtml(l.name)} (${escapeHtml(l.phone)})</td><td style="text-align:right;">৭০০ ৳</td></tr>
+        `).join('');
+
+        return `
+          <div class="invoice-paper" style="margin-bottom:24px; text-align:left;">
+            <div class="invoice-header">
+              <div class="invoice-brand"><h2>ATTOB</h2><p>অ্যাসোসিয়েশন অব ট্রেকিং ট্যুর অপারেটরস বাংলাদেশ<br>অ্যাডভান্সড ট্রেকিং এইড ট্রেনিং ওয়ার্কশপ ২০২৭ ও গেট-টুগেদার</p></div>
+              <div class="invoice-meta"><div><strong>ইনভয়েস / রেজিস্ট্রেশন নম্বর:</strong> ${escapeHtml(r.reg_code)}</div><div class="text-muted">তারিখ: ${formatBnDate(r.created_at)}</div><div style="margin-top:6px;"><span class="badge ${badgeClass}">${badgeLabel}</span></div></div>
+            </div>
+            <div class="form-grid" style="margin-bottom:12px;">
+              <div><strong>গ্রুপের নাম:</strong> ${escapeHtml(r.group_name)}<br><strong>মূল অ্যাডমিন:</strong> ${escapeHtml(r.admin_name)} (${escapeHtml(r.admin_blood)})<br><strong>ফোন নম্বর:</strong> ${escapeHtml(r.admin_phone)}</div>
+              <div><strong>পেমেন্ট মাধ্যম:</strong> ${escapeHtml(r.pay_method)}<br><strong>প্রেরক:</strong> ${escapeHtml(r.sender_info)}<br><strong>TrxID / রেফারেন্স:</strong> ${escapeHtml(r.trx_id)}</div>
+            </div>
+            <table class="invoice-table">
+              <thead><tr><th>বিবরণ</th><th style="text-align:right; width:140px;">পরিমাণ (টাকা)</th></tr></thead>
+              <tbody>
+                <tr><td>মূল অ্যাডমিন রেজিস্ট্রেশন ফি (${escapeHtml(r.admin_name)})</td><td style="text-align:right;">১,৩০০ ৳</td></tr>
+                ${leaderRows}
+                <tr class="invoice-total-row"><td>সর্বমোট ফি (${toBn(1 + (r.leader_count || leaders.length))} জন)</td><td style="text-align:right;">${toBn(Number(r.total_fee || (1300 + leaders.length * 700)).toLocaleString('en-IN'))} ৳</td></tr>
+              </tbody>
+            </table>
+            <div class="invoice-footer"><div>এটি একটি কম্পিউটার জেনারেটেড ইনভয়েস।</div><div style="text-align:right;"><div><strong>ATTOB কর্তৃপক্ষ</strong></div>${verifiedLine}</div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    renderLeaderFields();
+    loadGroups();
+    loadPaymentSettings();
+    function renderPaymentGrid(info) {
+      const p = Object.assign({}, DEFAULT_PAYMENT_INFO, info || {});
+      const container = document.getElementById('payment-grid-container');
+      if (!container) return;
+      const items = [
+        { label: 'বিকাশ (পারসোনাল)', val: p.bkash, wide: false },
+        { label: 'নগদ (পারসোনাল)', val: p.nagad, wide: false },
+        { label: 'রকেট (পারসোনাল)', val: p.rocket, wide: false },
+        { label: 'ডাচ বাংলা ব্যাংক (DBBL)', val: p.dbbl, wide: true },
+        { label: 'City Bank PLC', val: p.city_bank, wide: true }
+      ];
+      container.innerHTML = items.map(it => {
+        const rawVal = String(it.val || '').trim();
+        const hasVal = Boolean(rawVal);
+        const displayVal = hasVal ? escapeHtml(rawVal) : 'এডমিন প্যানেল থেকে সেট করা হবে';
+        const copyAttr = hasVal ? escapeHtml(rawVal).replace(/'/g, "&#39;") : '';
+        const copyBtn = hasVal
+          ? `<button type="button" class="copy-btn" onclick="copyText('${copyAttr}', this)">কপি</button>`
+          : `<button type="button" class="copy-btn" style="opacity:0.55;" onclick="showToast('এখনো নম্বর সেট করা হয়নি')">কপি</button>`;
+        return `
+          <div class="pay-item ${it.wide ? 'bank-wide' : ''}">
+            <div>
+              <div class="label">${escapeHtml(it.label)}</div>
+              <div class="val">${displayVal}</div>
+            </div>
+            ${copyBtn}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadPaymentSettings() {
+      let info = Object.assign({}, DEFAULT_PAYMENT_INFO);
+      try {
+        const localSaved = JSON.parse(localStorage.getItem('attob_payment_settings_v1') || 'null');
+        if (localSaved) info = Object.assign(info, localSaved);
+      } catch (e) {}
+      try {
+        if (isSupabaseConfigured()) {
+          const rows = await sbRequest('/rest/v1/payment_settings?id=eq.1&select=bkash,nagad,rocket,dbbl,city_bank');
+          if (Array.isArray(rows) && rows.length) info = Object.assign(info, rows[0]);
+        }
+      } catch (e) {
+        console.warn('Payment settings fallback:', e.message);
+      }
+      renderPaymentGrid(info);
+    }
+
+    (function initUserModeHint() {
+      const el = document.getElementById('userLoginModeHint');
+      if (!el) return;
+      el.textContent = isSupabaseConfigured()
+        ? "লাইভ ডাটাবেইজ মোড সক্রিয় (যেকোনো ডিভাইস থেকে লগইন করা যাবে)।"
+        : "লোকাল মোড সক্রিয়: এই ব্রাউজারে রেজিস্ট্রেশন করা ফোন ও পাসওয়ার্ড দিয়ে লগইন করুন।";
+    })();
+  </script>
+</body>
+</html>
