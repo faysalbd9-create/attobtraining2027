@@ -674,57 +674,6 @@
         : "লোকাল মোড সক্রিয়: এই ব্রাউজারে রেজিস্ট্রেশন করা ফোন ও পাসওয়ার্ড দিয়ে লগইন করুন।";
     })();
   </script>
-<script>
-(async function () {
-  const datalist = document.getElementById("group-list");
-  if (!datalist) return;
 
-  const fallback = ["গৃহত্যাগী", "নবদল"];
-  let names = [];
-
-  try {
-    // ১) পেজে আগে থেকেই Supabase client থাকলে সেখান থেকে চেষ্টা
-    const sb = window.supabaseClient || window.sb || window.supabase;
-    if (sb && typeof sb.from === "function") {
-      for (const tbl of ["groups", "group_list", "group_names"]) {
-        const { data, error } = await sb.from(tbl).select("*");
-        if (!error && Array.isArray(data) && data.length) {
-          names = data.map((r) => r.name || r.group_name || r.title).filter(Boolean);
-          break;
-        }
-      }
-    }
-
-    // ২) না পেলে config.js-এর URL + anon key দিয়ে REST API থেকে চেষ্টা
-    if (!names.length && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
-      for (const tbl of ["groups", "group_list", "group_names"]) {
-        const res = await fetch(
-          `${window.SUPABASE_URL}/rest/v1/${tbl}?select=*`,
-          {
-            headers: {
-              apikey: window.SUPABASE_ANON_KEY,
-              Authorization: `Bearer ${window.SUPABASE_ANON_KEY}`,
-            },
-          }
-        );
-        if (res.ok) {
-          const rows = await res.json();
-          if (Array.isArray(rows) && rows.length) {
-            names = rows.map((r) => r.name || r.group_name || r.title).filter(Boolean);
-            break;
-          }
-        }
-      }
-    }
-  } catch (e) {
-    console.warn("Group datalist sync skipped:", e);
-  }
-
-  const merged = [...new Set([...fallback, ...names, "অন্যান্য (তালিকায় নেই)"])];
-  datalist.innerHTML = merged
-    .map((n) => `<option value="${String(n).replace(/"/g, "&quot;")}"></option>`)
-    .join("");
-})();
-</script>
 </body>
 </html>
