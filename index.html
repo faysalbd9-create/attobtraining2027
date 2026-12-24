@@ -596,7 +596,7 @@
                 <tr class="invoice-total-row"><td>সর্বমোট ফি (${toBn(1 + (r.leader_count || leaders.length))} জন)</td><td style="text-align:right;">${toBn(Number(r.total_fee || (1300 + leaders.length * 700)).toLocaleString('en-IN'))} ৳</td></tr>
               </tbody>
             </table>
-            <div class="invoice-footer"><div>এটি একটি কম্পিউটার জেনারেটেড ইনভয়েস।</div><div style="text-align:right;"><div><strong>ATTOB কর্তৃপক্ষ</strong></div>${verifiedLine}</div></div>
+            <div class="invoice-footer"><div>।</div><div style="text-align:right;"><div><strong>ATTOB কর্তৃপক্ষ</strong></div>${verifiedLine}</div></div>
           </div>
         `;
       }).join('');
