@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome Photocard | ATTOB Training Workshop 2027</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- html2canvas for exporting the photocard -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-dark: #0a1914;
+      --panel-bg: #10261e;
+      --border-color: #1f4436;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --gold: #f59e0b;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: rgba(16, 38, 30, 0.95);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand h1 { font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 800; letter-spacing: 0.5px; color: #fff; }
+    .brand span { font-size: 0.75rem; background: var(--accent); color: #052e16; padding: 2px 8px; border-radius: 99px; font-weight: 700; }
+
+    .sync-status {
+      font-size: 0.74rem;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-outline { background: transparent; border-color: var(--border-color); color: var(--text-main); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #052e16; font-weight: 700; }
+    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+
+    .container {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 28px;
+      max-width: 1380px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 20px 40px;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      height: fit-content;
+    }
+
+    .panel h2 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1rem;
+      margin-bottom: 14px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: #07130f;
+      color: #fff;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .form-group input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .form-group input:focus { border-color: var(--accent); }
+
+    .file-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed var(--accent);
+      background: rgba(16, 185, 129, 0.06);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #a7f3d0;
+    }
+
+    .file-input-wrap input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .divider { height: 1px; background: var(--border-color); margin: 18px 0; }
+
+    #adminPanel {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 2px dashed var(--gold);
+    }
+
+    .admin-badge {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--gold);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+
+    .sponsor-thumb-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .sponsor-thumb {
+      position: relative;
+      width: 44px;
+      height: 36px;
+      background: #fff;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+    }
+    .sponsor-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .sponsor-thumb button {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      font-size: 10px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .preview-stage { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .preview-wrapper {
+      width: 100%;
+      max-width: 720px;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+      border: 1px solid var(--border-color);
+    }
+
+    #photocard {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: radial-gradient(circle at 80% 15%, #164e3f 0%, #09221b 55%, #04100d 100%);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4% 4.5% 3.2%;
+      overflow: hidden;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    #pcBgOverlay { position: absolute; inset: 0; background: rgba(4, 16, 13, 0.45); pointer-events: none; z-index: 1; }
+    #photocard::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(125deg, rgba(16, 185, 129, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(245, 158, 11, 0.08) 0%, transparent 40%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .pc-border-frame { position: absolute; inset: 1.8%; border: 1.5px solid rgba(255, 255, 255, 0.18); border-radius: 14px; pointer-events: none; z-index: 2; }
+
+    .pc-top { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .pc-attob-logo-box { height: 85px; min-width: 110px; display: flex; align-items: center; justify-content: flex-start; }
+    .pc-attob-logo-box img { max-height: 100%; width: auto; max-width: 240px; object-fit: contain; }
+    .pc-attob-placeholder {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px dashed rgba(255, 255, 255, 0.35);
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #a7f3d0;
+      letter-spacing: 0.8px;
+    }
+
+    .pc-title-right { text-align: right; max-width: 64%; }
+    .pc-title-right h2 {
+      font-size: clamp(0.85rem, 1.95vw, 1.32rem);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .pc-center { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; margin: 1% 0; }
+    .pc-welcome-pill {
+      background: linear-gradient(90deg, #10b981, #059669);
+      color: #032218;
+      font-size: clamp(0.58rem, 1.05vw, 0.74rem);
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      padding: 5px 18px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+    }
+
+    .pc-avatar-ring {
+      width: clamp(140px, 26vw, 210px);
+      height: clamp(140px, 26vw, 210px);
+      border-radius: 50%;
+      padding: 5px;
+      background: linear-gradient(135deg, #f59e0b, #10b981, #f59e0b);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .pc-avatar-inner { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #0d2b22; display: flex; align-items: center; justify-content: center; }
+    .pc-avatar-inner img { width: 100%; height: 100%; object-fit: cover; }
+    .pc-avatar-placeholder { color: rgba(255, 255, 255, 0.45); font-size: 0.8rem; font-weight: 600; text-align: center; padding: 12px; }
+
+    .pc-person-name {
+      font-size: clamp(1.1rem, 2.5vw, 1.8rem);
+      font-weight: 900;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      line-height: 1.15;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .pc-group-row {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 5px 18px 5px 6px;
+      border-radius: 99px;
+      max-width: 92%;
+    }
+    .pc-group-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #fff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+    .pc-group-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .pc-group-name { font-family: 'Inter', sans-serif; font-size: clamp(0.75rem, 1.45vw, 1rem); font-weight: 700; color: #d1fae5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .pc-event-info {
+      position: relative;
+      z-index: 3;
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 10px;
+      padding: 8px 12px;
+      text-align: center;
+      font-family: 'Inter', sans-serif;
+    }
+    .pc-event-line1 { font-size: clamp(0.62rem, 1.2vw, 0.82rem); font-weight: 700; color: #fde68a; line-height: 1.35; }
+    .pc-event-line2 { font-size: clamp(0.58rem, 1.1vw, 0.76rem); font-weight: 600; color: #e5e7eb; margin-top: 2px; }
+
+    .pc-sponsors {
+      position: relative;
+      z-index: 3;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px 10px 7px;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: #111827;
+    }
+    .sponsor-row-label { font-size: 0.48rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.9px; color: #4b5563; text-align: center; margin-bottom: 1px; }
+    .sponsor-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .sponsor-row-1 img { height: 30px; max-width: 140px; object-fit: contain; }
+    .sponsor-row-2 { border-top: 1px solid #e5e7eb; padding-top: 5px; gap: 6px 10px; }
+    .sponsor-row-2 img { height: 22px; max-width: 72px; object-fit: contain; }
+    .sponsor-row-3 { border-top: 1px solid #e5e7eb; padding-top: 5px; gap: 5px 8px; }
+    .sponsor-row-3 img { height: 18px; max-width: 58px; object-fit: contain; }
+    .sponsor-empty { font-size: 0.55rem; color: #9ca3af; font-style: italic; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+    .modal-box { background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 14px; padding: 24px; width: 100%; max-width: 360px; }
+    .modal-box h3 { font-family: 'Montserrat', sans-serif; margin-bottom: 14px; color: #fff; }
+
+    @media (max-width: 960px) { .container { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>ATTOB PHOTOCARD</h1>
+      <span>2027</span>
+      <span class="sync-status" id="syncStatus">Loading...</span>
+    </div>
+    <div class="header-actions">
+      <a href="index.html" class="btn btn-outline">← Back to Home</a>
+      <button id="adminToggleBtn" class="btn btn-outline" onclick="openAdminModal()">Admin Login</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <aside class="panel">
+      <h2>
+        Create Your Card
+        <span style="font-size:0.72rem; color:#a7f3d0; font-weight:600;">Public Mode</span>
+      </h2>
+
+      <div class="form-group">
+        <label>Your Photo</label>
+        <div class="file-input-wrap">
+          <span>Click to upload your photo</span>
+          <input type="file" accept="image/*" onchange="handlePublicImage(event, 'personPhotoImg', 'personPhotoPlaceholder')">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="inputName" placeholder="e.g. Ahmed Faysal" oninput="updateText('pcName', this.value, 'YOUR NAME HERE')">
+      </div>
+
+      <div class="form-group">
+        <label>Tour Group / Organization Name</label>
+        <input type="text" id="inputGroup" placeholder="e.g. Grihotagi Tour & Travel" oninput="updateText('pcGroupName', this.value, 'Your Group Name')">
+      </div>
+
+      <div class="form-group">
+        <label>Group Logo (Optional)</label>
+        <div class="file-input-wrap">
+          <span>Click to upload group logo</span>
+          <input type="file" accept="image/*" onchange="handleGroupLogo(event)">
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;" onclick="downloadCard()">
+        ⬇ Download Photocard (PNG)
+      </button>
+
+      <div id="adminPanel">
+        <h2>
+          Admin Settings
+          <span class="admin-badge">ADMIN ONLY</span>
+        </h2>
+
+        <div class="form-group">
+          <label>1. ATTOB Logo (Top Left)</label>
+          <div class="file-input-wrap">
+            <span>Upload ATTOB Logo</span>
+            <input type="file" accept="image/*" onchange="uploadAttobLogo(event)">
+          </div>
+          <div style="margin-top:10px;">
+            <label>
+              <span>Logo Size</span>
+              <span id="attobSizeLabel" style="color:var(--accent);">85px</span>
+            </label>
+            <input type="range" id="attobSizeSlider" min="50" max="140" value="85" oninput="previewAttobLogoSize(this.value)" onchange="commitAttobLogoSize(this.value)">
+          </div>
+          <button class="btn btn-outline" style="margin-top:6px; width:100%; justify-content:center; font-size:0.75rem;" onclick="clearAttobLogo()">Remove ATTOB Logo</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="form-group">
+          <label>Photocard Background</label>
+          <div class="file-input-wrap">
+            <span>Upload Background Image</span>
+            <input type="file" accept="image/*" onchange="uploadBackground(event)">
+          </div>
+          <div style="margin-top:10px;">
+            <label>
+              <span>Overlay Darkness</span>
+              <span id="overlayOpacityLabel" style="color:var(--accent);">45%</span>
+            </label>
+            <input type="range" id="overlayOpacitySlider" min="0" max="85" value="45" oninput="previewOverlayOpacity(this.value)" onchange="commitOverlayOpacity(this.value)">
+          </div>
+          <button class="btn btn-outline" style="margin-top:6px; width:100%; justify-content:center; font-size:0.75rem;" onclick="clearBackground()">Reset Default Background</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="form-group">
+          <label>Sponsor Row 1 (1 Logo)</label>
+          <div class="file-input-wrap">
+            <span>Upload Row 1 Sponsor</span>
+            <input type="file" accept="image/*" onchange="addSponsor(event, 1, 1)">
+          </div>
+          <div class="sponsor-thumb-grid" id="thumbRow1"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Sponsor Row 2 (Up to 8 Logos)</label>
+          <div class="file-input-wrap">
+            <span>Add Row 2 Sponsors (Multi)</span>
+            <input type="file" accept="image/*" multiple onchange="addSponsor(event, 2, 8)">
+          </div>
+          <div class="sponsor-thumb-grid" id="thumbRow2"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Sponsor Row 3 (Up to 10 Logos)</label>
+          <div class="file-input-wrap">
+            <span>Add Row 3 Sponsors (Multi)</span>
+            <input type="file" accept="image/*" multiple onchange="addSponsor(event, 3, 10)">
+          </div>
+          <div class="sponsor-thumb-grid" id="thumbRow3"></div>
+        </div>
+
+        <button class="btn btn-danger" style="width:100%; justify-content:center;" onclick="logoutAdmin()">Logout Admin</button>
+      </div>
+    </aside>
+
+    <section class="preview-stage">
+      <div class="preview-wrapper">
+        <div id="photocard">
+          <div id="pcBgOverlay"></div>
+          <div class="pc-border-frame"></div>
+
+          <div class="pc-top">
+            <div class="pc-attob-logo-box" id="attobLogoContainer">
+              <div class="pc-attob-placeholder">ATTOB LOGO</div>
+            </div>
+            <div class="pc-title-right">
+              <h2>ADVANCED TREKKING AID<br>TRAINING WORKSHOP 2027</h2>
+            </div>
+          </div>
+
+          <div class="pc-center">
+            <div class="pc-welcome-pill">Welcome • Registered Participant</div>
+
+            <div class="pc-avatar-ring">
+              <div class="pc-avatar-inner">
+                <img id="personPhotoImg" src="" alt="" style="display:none;">
+                <div id="personPhotoPlaceholder" class="pc-avatar-placeholder">YOUR PHOTO<br>HERE</div>
+              </div>
+            </div>
+
+            <div class="pc-person-name" id="pcName">YOUR NAME HERE</div>
+
+            <div class="pc-group-row">
+              <div class="pc-group-logo">
+                <img id="pcGroupLogoImg" src="" alt="" style="display:none;">
+                <span id="pcGroupLogoFallback" style="font-size:1rem; color:#065f46; font-weight:800;">G</span>
+              </div>
+              <div class="pc-group-name" id="pcGroupName">Your Group Name</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="pc-event-info">
+              <div class="pc-event-line1">
+                15 January 2027 (Friday) • Hotel Abokash, Bangladesh Parjatan Corporation, Mohakhali, Dhaka
+              </div>
+              <div class="pc-event-line2">
+                Time: 8:30 AM – 8:00 PM
+              </div>
+            </div>
+
+            <div class="pc-sponsors">
+              <div>
+                <div class="sponsor-row-label">Title Sponsor</div>
+                <div class="sponsor-row sponsor-row-1" id="sponsorRow1">
+                  <span class="sponsor-empty">Sponsor Logo (Row 1)</span>
+                </div>
+              </div>
+
+              <div class="sponsor-row-2">
+                <div class="sponsor-row-label">Gold Sponsors</div>
+                <div class="sponsor-row" id="sponsorRow2">
+                  <span class="sponsor-empty">Up to 8 Sponsor Logos</span>
+                </div>
+              </div>
+
+              <div class="sponsor-row-3">
+                <div class="sponsor-row-label">Silver Sponsors</div>
+                <div class="sponsor-row" id="sponsorRow3">
+                  <span class="sponsor-empty">Up to 10 Sponsor Logos</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal-box">
+      <h3>Photocard Admin Login</h3>
+      <div class="form-group">
+        <label>Admin Password</label>
+        <input type="password" id="adminPasswordInput" placeholder="Enter password" onkeydown="if(event.key==='Enter') loginAdmin()">
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeAdminModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="loginAdmin()">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://pozzzzhfcmuqebexiblg.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_hhe_vRftzPjKpm9HB0NoNg_VfysI9iQ";
+    const STORAGE_BUCKET = "photocard-assets";
+    const CONFIG_ROW_ID = "attob-2027";
+    const ADMIN_PASSWORD = "ATTOB2027ADMIN";
+
+    const LOCAL_CACHE_KEY = "attob_pc_global_cache_v1";
+
+    const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let pcConfig = {
+      attobLogoUrl: "",
+      attobLogoSize: 85,
+      bgImageUrl: "",
+      overlayOpacity: 45,
+      sponsors: { row1: [], row2: [], row3: [] }
+    };
+
+    function setSyncStatus(text, isError = false) {
+      const el = document.getElementById("syncStatus");
+      el.textContent = text;
+      el.style.color = isError ? "#fecaca" : "#a7f3d0";
+      el.style.background = isError ? "rgba(239,68,68,0.18)" : "rgba(16,185,129,0.12)";
+      el.style.borderColor = isError ? "rgba(239,68,68,0.45)" : "rgba(16,185,129,0.35)";
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const cached = localStorage.getItem(LOCAL_CACHE_KEY);
+      if (cached) {
+        try {
+          pcConfig = { ...pcConfig, ...JSON.parse(cached) };
+          applyAllConfigToUI();
+        } catch (_) {}
+      }
+
+      await loadConfigFromCloud();
+      subscribeRealtimeConfig();
+    });
+
+    async function loadConfigFromCloud() {
+      setSyncStatus("Syncing...");
+      const { data, error } = await sbClient
+        .from("photocard_config")
+        .select("data")
+        .eq("id", CONFIG_ROW_ID)
+        .maybeSingle();
+
+      if (error) {
+        console.error(error);
+        setSyncStatus("Cloud Error (Check SQL/RLS)", true);
+        return;
+      }
+
+      if (data && data.data) {
+        pcConfig = {
+          ...pcConfig,
+          ...data.data,
+          sponsors: {
+            row1: data.data.sponsors?.row1 || [],
+            row2: data.data.sponsors?.row2 || [],
+            row3: data.data.sponsors?.row3 || []
+          }
+        };
+        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(pcConfig));
+        applyAllConfigToUI();
+      }
+      setSyncStatus("Live Synced");
+    }
+
+    function subscribeRealtimeConfig() {
+      sbClient
+        .channel("photocard-config-live")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "photocard_config", filter: `id=eq.${CONFIG_ROW_ID}` },
+          (payload) => {
+            const nextData = payload.new?.data;
+            if (!nextData) return;
+            pcConfig = {
+              ...pcConfig,
+              ...nextData,
+              sponsors: {
+                row1: nextData.sponsors?.row1 || [],
+                row2: nextData.sponsors?.row2 || [],
+                row3: nextData.sponsors?.row3 || []
+              }
+            };
+            localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(pcConfig));
+            applyAllConfigToUI();
+            setSyncStatus("Live Synced");
+          }
+        )
+        .subscribe();
+    }
+
+    async function saveConfigToCloud() {
+      localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(pcConfig));
+      setSyncStatus("Saving...");
+      const { error } = await sbClient
+        .from("photocard_config")
+        .upsert(
+          { id: CONFIG_ROW_ID, data: pcConfig, updated_at: new Date().toISOString() },
+          { onConflict: "id" }
+        );
+
+      if (error) {
+        console.error(error);
+        setSyncStatus("Save Failed", true);
+        alert("Cloud save failed. Run the SQL setup in Supabase SQL Editor.");
+        return;
+      }
+      setSyncStatus("Live Synced");
+    }
+
+    async function uploadFileToStorage(file, folder) {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const filePath = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
+
+      const { error: uploadError } = await sbClient.storage
+        .from(STORAGE_BUCKET)
+        .upload(filePath, file, { cacheControl: "3600", upsert: false });
+
+      if (uploadError) {
+        console.error(uploadError);
+        throw uploadError;
+      }
+
+      const { data } = sbClient.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
+      return data.publicUrl;
+    }
+
+    function applyAllConfigToUI() {
+      renderAttobLogo(pcConfig.attobLogoUrl);
+      previewAttobLogoSize(pcConfig.attobLogoSize ?? 85);
+      applyBackground(pcConfig.bgImageUrl);
+      previewOverlayOpacity(pcConfig.overlayOpacity ?? 45);
+      renderSponsors();
+    }
+
+    function updateText(elementId, value, fallback) {
+      document.getElementById(elementId).textContent = value.trim() ? value : fallback;
+    }
+
+    function handlePublicImage(event, imgId, placeholderId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = document.getElementById(imgId);
+        const ph = document.getElementById(placeholderId);
+        img.src = e.target.result;
+        img.style.display = "block";
+        if (ph) ph.style.display = "none";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleGroupLogo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = document.getElementById("pcGroupLogoImg");
+        const fallback = document.getElementById("pcGroupLogoFallback");
+        img.src = e.target.result;
+        img.style.display = "block";
+        fallback.style.display = "none";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openAdminModal() {
+      document.getElementById("adminModal").style.display = "flex";
+      document.getElementById("adminPasswordInput").value = "";
+      document.getElementById("adminPasswordInput").focus();
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").style.display = "none";
+    }
+
+    function loginAdmin() {
+      const pwd = document.getElementById("adminPasswordInput").value;
+      if (pwd === ADMIN_PASSWORD) {
+        document.getElementById("adminPanel").style.display = "block";
+        document.getElementById("adminToggleBtn").style.display = "none";
+        closeAdminModal();
+      } else {
+        alert("Incorrect admin password!");
+      }
+    }
+
+    function logoutAdmin() {
+      document.getElementById("adminPanel").style.display = "none";
+      document.getElementById("adminToggleBtn").style.display = "inline-flex";
+    }
+
+    async function uploadAttobLogo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        setSyncStatus("Uploading logo...");
+        const url = await uploadFileToStorage(file, "attob-logo");
+        pcConfig.attobLogoUrl = url;
+        renderAttobLogo(url);
+        await saveConfigToCloud();
+      } catch {
+        setSyncStatus("Upload Failed", true);
+        alert("Logo upload failed. Check photocard-assets bucket & policy.");
+      }
+      event.target.value = "";
+    }
+
+    function renderAttobLogo(src) {
+      const container = document.getElementById("attobLogoContainer");
+      container.innerHTML = src
+        ? `<img src="${src}" alt="ATTOB Logo" crossorigin="anonymous">`
+        : `<div class="pc-attob-placeholder">ATTOB LOGO</div>`;
+    }
+
+    async function clearAttobLogo() {
+      pcConfig.attobLogoUrl = "";
+      renderAttobLogo("");
+      await saveConfigToCloud();
+    }
+
+    function previewAttobLogoSize(val) {
+      document.getElementById("attobSizeSlider").value = val;
+      document.getElementById("attobLogoContainer").style.height = val + "px";
+      document.getElementById("attobSizeLabel").textContent = val + "px";
+    }
+
+    async function commitAttobLogoSize(val) {
+      pcConfig.attobLogoSize = Number(val);
+      previewAttobLogoSize(val);
+      await saveConfigToCloud();
+    }
+
+    async function uploadBackground(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        setSyncStatus("Uploading background...");
+        const url = await uploadFileToStorage(file, "backgrounds");
+        pcConfig.bgImageUrl = url;
+        applyBackground(url);
+        await saveConfigToCloud();
+      } catch {
+        setSyncStatus("Upload Failed", true);
+        alert("Background upload failed. Check photocard-assets bucket & policy.");
+      }
+      event.target.value = "";
+    }
+
+    function applyBackground(src) {
+      document.getElementById("photocard").style.backgroundImage = src ? `url('${src}')` : "";
+    }
+
+    async function clearBackground() {
+      pcConfig.bgImageUrl = "";
+      applyBackground("");
+      await saveConfigToCloud();
+    }
+
+    function previewOverlayOpacity(val) {
+      document.getElementById("overlayOpacitySlider").value = val;
+      const alpha = (val / 100).toFixed(2);
+      document.getElementById("pcBgOverlay").style.background = `rgba(4, 16, 13, ${alpha})`;
+      document.getElementById("overlayOpacityLabel").textContent = val + "%";
+    }
+
+    async function commitOverlayOpacity(val) {
+      pcConfig.overlayOpacity = Number(val);
+      previewOverlayOpacity(val);
+      await saveConfigToCloud();
+    }
+
+    async function addSponsor(event, rowNum, maxCount) {
+      const files = Array.from(event.target.files);
+      if (!files.length) return;
+      const key = "row" + rowNum;
+
+      try {
+        setSyncStatus("Uploading sponsors...");
+        const uploadedUrls = [];
+        for (const file of files) {
+          if (rowNum !== 1 && (pcConfig.sponsors[key].length + uploadedUrls.length) >= maxCount) break;
+          const url = await uploadFileToStorage(file, `sponsors/row${rowNum}`);
+          uploadedUrls.push(url);
+        }
+
+        if (rowNum === 1) {
+          pcConfig.sponsors.row1 = uploadedUrls.slice(0, 1);
+        } else {
+          pcConfig.sponsors[key] = pcConfig.sponsors[key].concat(uploadedUrls).slice(0, maxCount);
+        }
+
+        renderSponsors();
+        await saveConfigToCloud();
+      } catch {
+        setSyncStatus("Upload Failed", true);
+        alert("Sponsor upload failed. Check photocard-assets bucket & policy.");
+      }
+      event.target.value = "";
+    }
+
+    async function removeSponsor(rowNum, index) {
+      const key = "row" + rowNum;
+      pcConfig.sponsors[key].splice(index, 1);
+      renderSponsors();
+      await saveConfigToCloud();
+    }
+
+    function renderSponsors() {
+      [1, 2, 3].forEach((rowNum) => {
+        const key = "row" + rowNum;
+        const list = pcConfig.sponsors[key] || [];
+        const cardRow = document.getElementById("sponsorRow" + rowNum);
+        const thumbRow = document.getElementById("thumbRow" + rowNum);
+
+        if (list.length === 0) {
+          const placeholderText =
+            rowNum === 1 ? "Sponsor Logo (Row 1)" :
+            rowNum === 2 ? "Up to 8 Sponsor Logos" :
+            "Up to 10 Sponsor Logos";
+          cardRow.innerHTML = `<span class="sponsor-empty">${placeholderText}</span>`;
+        } else {
+          cardRow.innerHTML = list.map((src) => `<img src="${src}" alt="Sponsor" crossorigin="anonymous">`).join("");
+        }
+
+        thumbRow.innerHTML = list.map((src, idx) => `
+          <div class="sponsor-thumb">
+            <img src="${src}" alt="">
+            <button onclick="removeSponsor(${rowNum}, ${idx})" title="Remove">×</button>
+          </div>
+        `).join("");
+      });
+    }
+
+    function downloadCard() {
+      const card = document.getElementById("photocard");
+      html2canvas(card, {
+        scale: 3,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: null
+      }).then((canvas) => {
+        const name = (document.getElementById("inputName").value.trim() || "ATTOB-Participant").replace(/\s+/g, "-");
+        const link = document.createElement("a");
+        link.download = `ATTOB-2027-${name}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      }).catch(() => {
+        alert("Export failed. Ensure your Supabase Storage bucket is Public.");
+      });
+    }
+  </script>
+</body>
+</html>
